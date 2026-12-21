@@ -246,3 +246,5 @@ const Role Role::BACKUP("Backup", "BK");
 const Role Role::ENCRYPT_KEY_PROXY("EncryptKeyProxy", "EP");
 const Role Role::CONSISTENCYSCAN("ConsistencyScan", "CS");
 const Role Role::CODE_GRAPH("CodeGraph", "CG");
+const Role Role::CODE_GRAPH_SERVER("CodeGraphServer", "GS");
+const Role Role::CODE_GRAPH_INDEXER("CodeGraphIndexer", "GI");

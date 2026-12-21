@@ -10,8 +10,17 @@ build=${BUILD_DIR:-$(mktemp -d)}
 mkdir -p "$build"
 cmake -S "$here" -B "$build" -G Ninja >"$build/configure.log" 2>&1 || { cat "$build/configure.log"; exit 1; }
 cmake --build "$build" -j "${JOBS:-4}"
-PROPERTY_SEED=${PROPERTY_SEED:-20261221} ctest --test-dir "$build" -j "${JOBS:-4}" --output-on-failure
 
+# Both runs at once. Each keeps its own log, printed when it ends.
 new_seed=$(od -An -N8 -tu8 /dev/urandom | tr -d ' ')
+run() { # SEED LOG [ctest options]
+  PROPERTY_SEED=$1 ctest --test-dir "$build" -j "${JOBS:-4}" --output-on-failure --output-log "$2" "${@:3}" >/dev/null
+}
+fixed=0 fresh=0
+run "$new_seed" "$build/new-seed.log" -E '^planted_' &
+run "${PROPERTY_SEED:-20261221}" "$build/fixed-seed.log" || fixed=$?
+wait $! || fresh=$?
+cat "$build/fixed-seed.log"
 echo "new seed: PROPERTY_SEED=$new_seed"
-PROPERTY_SEED=$new_seed ctest --test-dir "$build" -j "${JOBS:-4}" --output-on-failure -E '^planted_'
+cat "$build/new-seed.log"
+exit $((fixed | fresh))

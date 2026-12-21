@@ -844,6 +844,25 @@ public:
 	// Gates recruitment of the CodeGraph singleton. Default false: the cluster controller recruits no
 	// CodeGraph and existing clusters are unperturbed. Deliberately not buggified.
 	bool CODE_GRAPH_ENABLED;
+	// How many CodeGraphServer and CodeGraphIndexer workers its manager runs, between these limits.
+	int CODE_GRAPH_SERVERS_MIN;
+	int CODE_GRAPH_SERVERS_MAX;
+	int CODE_GRAPH_INDEXERS_MIN;
+	int CODE_GRAPH_INDEXERS_MAX;
+	// The load for each worker above which the manager adds workers, and below which it removes them. For servers this
+	// is requests per second; for indexers, files waiting.
+	int CODE_GRAPH_SERVER_LOAD_HIGH;
+	int CODE_GRAPH_SERVER_LOAD_LOW;
+	int CODE_GRAPH_INDEXER_LOAD_HIGH;
+	int CODE_GRAPH_INDEXER_LOAD_LOW;
+	double CODE_GRAPH_HEARTBEAT_SECONDS; // how often workers report to the manager
+	double CODE_GRAPH_WORKER_DEAD_SECONDS; // a worker silent for this long is replaced
+	double CODE_GRAPH_SHRINK_SECONDS; // the load stays low this long before a worker is removed
+	double CODE_GRAPH_DRAIN_SECONDS; // a removed worker keeps serving this long
+	double CODE_GRAPH_GRACE_SECONDS; // a new manager waits this long for running workers to report
+	double CODE_GRAPH_ORPHAN_SECONDS; // a worker that no manager has answered for this long stops
+	int CODE_GRAPH_SHARD_QUEUE; // requests that may wait for one shard before more are refused
+	double CODE_GRAPH_SHARD_IDLE_SECONDS; // an unused shard leaves memory after this long
 	double WAIT_FOR_BLOB_MANAGER_JOIN_DELAY;
 	double WORKER_FAILURE_TIME;
 	double CHECK_OUTSTANDING_INTERVAL;

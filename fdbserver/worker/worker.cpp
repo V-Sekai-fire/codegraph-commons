@@ -59,6 +59,7 @@
 #include "fdbserver/commitproxy/CommitProxyServer.h"
 #include "fdbserver/consistencyscan/ConsistencyScan.h"
 #include "fdbserver/codegraph/CodeGraph.h"
+#include "fdbserver/codegraph/Worker.h"
 #include "fdbserver/datadistributor/DataDistributor.h"
 #include "fdbserver/grvproxy/GrvProxyServer.h"
 #include "fdbserver/logrouter/LogRouter.h"
@@ -2362,6 +2363,34 @@ class WorkerServerCore {
 		}
 	}
 
+	Future<Void> serveCodeGraphWorkerRecruitment() {
+		using Running = AsyncVar<Optional<CodeGraphWorkerInterface>>;
+		Reference<Running> server = makeReference<Running>();
+		Reference<Running> indexer = makeReference<Running>();
+		while (true) {
+			InitializeCodeGraphWorkerRequest req = co_await interf.codeGraphWorker.getFuture();
+
+			LocalLineage _;
+			getCurrentLineage()->modify(&RoleLineage::role) = recruitment::CodeGraph;
+			bool isServer = req.kind == CodeGraphWorkerKind::Server;
+			Reference<Running> running = isServer ? server : indexer;
+			if (!running->get().present()) {
+				CodeGraphWorkerInterface recruited(req.kind, req.slot, req.reqId, locality);
+				const Role& role = isServer ? Role::CODE_GRAPH_SERVER : Role::CODE_GRAPH_INDEXER;
+				startRole(role, recruited.id(), interf.id());
+				DUMPTOKEN(recruited.shard);
+				Future<Void> worker = codeGraphWorker(recruited, dbInfo);
+				running->set(Optional<CodeGraphWorkerInterface>(recruited));
+				errorForwarders.add(
+				    forwardError(errors,
+				                 role,
+				                 recruited.id(),
+				                 setWhenDoneOrError(worker, running, Optional<CodeGraphWorkerInterface>())));
+			}
+			req.reply.send(running->get().get());
+		}
+	}
+
 	Future<Void> serveBackupRecruitment() {
 		while (true) {
 			InitializeBackupRequest req = co_await interf.backup.getFuture();
@@ -2989,6 +3018,7 @@ public:
 		                         serveRatekeeperRecruitment(),
 		                         serveConsistencyScanRecruitment(),
 		                         serveCodeGraphRecruitment(),
+		                         serveCodeGraphWorkerRecruitment(),
 		                         serveBackupRecruitment(),
 		                         serveRangePartitionedBackupRecruitment(),
 		                         serveTLogRecruitment(),

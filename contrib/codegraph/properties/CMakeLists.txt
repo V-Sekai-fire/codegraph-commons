@@ -13,17 +13,21 @@ endif()
 get_filename_component(ROLE "${CMAKE_CURRENT_SOURCE_DIR}/../../../fdbserver/codegraph" ABSOLUTE)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_C_STANDARD 11)
-add_compile_options(-O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all)
+add_compile_options(-O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all)
 add_link_options(-fsanitize=address,undefined)
 enable_testing()
 
 include_directories($ENV{WITNESS_DIR}/include ${ROLE}/include ${ROLE}/include/fdbserver/codegraph)
 
 # The real code: every property holds.
+# Sources after the first are linked as they are.
 function(property_test test source)
   # Compiled once, and linked with the real code and with each planted copy.
   add_library(${test}_object OBJECT ${test}.cpp)
   target_link_libraries(${test}_object PUBLIC doctest::doctest)
+  foreach(extra ${ARGN})
+    target_sources(${test}_object PRIVATE ${ROLE}/${extra})
+  endforeach()
   add_executable(${test} ${ROLE}/${source})
   target_link_libraries(${test} PRIVATE ${test}_object)
   set_target_properties(${test} PROPERTIES LINKER_LANGUAGE CXX)
@@ -49,7 +53,7 @@ function(planted_test name test source property from to)
   set_tests_properties(planted_${name} PROPERTIES
     PASS_REGULAR_EXPRESSION "${property}: falsified on 8/8 shapes"
     # The planted builds must be found on a known seed, whatever seed the real code gets.
-    ENVIRONMENT PROPERTY_SEED=20261221)
+    ENVIRONMENT "PROPERTY_SEED=20261221;ONLY=${property}")
 endfunction()
 
 property_test(test_writer_claim writer_claim_gen.c)
@@ -81,3 +85,23 @@ planted_test(place_order_matters test_place place_gen.c "order does not matter"
 planted_test(place_unlisted test_place place_gen.c "the worker is listed" "return best;" "return (best ^ 2u);")
 planted_test(place_moves_on_loss test_place place_gen.c "losing another worker moves nothing"
   "h = (shard ^ (w * 2654435761u))" "h = ((shard + count) ^ (w * 2654435761u))")
+
+property_test(test_pool Pool.cpp scale_gen.c)
+planted_test(pool_keeps_dead test_pool Pool.cpp "a dead worker leaves the list"
+  "> rules.deadSeconds" "> 5 * rules.deadSeconds")
+planted_test(pool_no_grace test_pool Pool.cpp "a new manager waits before it recruits"
+  "now - started < rules.graceSeconds" "now - started < 0 * rules.graceSeconds")
+planted_test(pool_no_drain test_pool Pool.cpp "a leaving worker drains first"
+  "return !member.leaving || now - *member.leaving < rules.drainSeconds;" "return !member.leaving;")
+planted_test(pool_stops_listed test_pool Pool.cpp "a listed worker is not told to stop"
+  "return !member.leaving || now - *member.leaving < rules.drainSeconds;" "return !member.leaving && load < 100000 / 4096;")
+planted_test(pool_lists_twice test_pool Pool.cpp "never more than the most"
+  "return missing;" "return missing + (missing > 0 ? rules.most : 0);")
+planted_test(pool_never_replaces test_pool Pool.cpp "never fewer than the least for long"
+  "return missing;" "return now < 10 ? missing : 0;")
+planted_test(pool_shares_slot test_pool Pool.cpp "a slot belongs to one worker"
+  "if (member.id != id)" "if (member.id != id && load > 1000)")
+planted_test(pool_flaps test_pool Pool.cpp "a constant load settles"
+  "rules.high, rules.low, rules.least" "rules.high, 3 * rules.high, rules.least")
+planted_test(pool_forgets test_pool Pool.cpp "a new manager keeps the running workers"
+  "if (slot == 0)" "if (slot == 0 || (slot % 2 == 0 && now > 9 && !members.contains(slot)))")

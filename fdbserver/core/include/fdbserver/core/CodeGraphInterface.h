@@ -25,12 +25,14 @@
 #include "fdbrpc/fdbrpc.h"
 #include "flow/serialize.h"
 
-// How the cluster controller watches and retires the CodeGraph role. This stays out of fdbclient so that the client
-// library is Apple's, byte for byte.
+// How the cluster controller watches and retires the CodeGraph role, and how that role runs its workers. This stays out
+// of fdbclient so that the client library is Apple's, byte for byte.
 struct CodeGraphInterface {
 	constexpr static FileIdentifier file_identifier = 15820441;
 	RequestStream<ReplyPromise<Void>> waitFailure;
 	RequestStream<struct HaltCodeGraphRequest> haltCodeGraph;
+	RequestStream<struct CodeGraphHeartbeatRequest> heartbeat;
+	RequestStream<struct CodeGraphStatusRequest> status;
 	struct LocalityData locality;
 	UID myId;
 
@@ -45,7 +47,7 @@ struct CodeGraphInterface {
 
 	template <class Archive>
 	void serialize(Archive& ar) {
-		serializer(ar, waitFailure, haltCodeGraph, locality, myId);
+		serializer(ar, waitFailure, haltCodeGraph, locality, myId, heartbeat, status);
 	}
 };
 
@@ -60,5 +62,106 @@ struct HaltCodeGraphRequest {
 	template <class Ar>
 	void serialize(Ar& ar) {
 		serializer(ar, requesterID, reply);
+	}
+};
+
+enum class CodeGraphWorkerKind : uint8_t {
+	Server, // answers queries from shards in memory
+	Indexer, // parses files
+};
+
+struct CodeGraphWorkerInterface {
+	constexpr static FileIdentifier file_identifier = 15820444;
+	CodeGraphWorkerKind kind = CodeGraphWorkerKind::Server;
+	uint32_t slot = 0; // what place_pick knows this worker by; never 0 in a running worker
+	UID myId;
+	struct LocalityData locality;
+	RequestStream<struct CodeGraphShardRequest> shard;
+
+	CodeGraphWorkerInterface() = default;
+	CodeGraphWorkerInterface(CodeGraphWorkerKind kind, uint32_t slot, UID id, const struct LocalityData& locality)
+	  : kind(kind), slot(slot), myId(id), locality(locality) {}
+
+	UID id() const { return myId; }
+	NetworkAddress address() const { return shard.getEndpoint().getPrimaryAddress(); }
+	bool operator==(const CodeGraphWorkerInterface& other) const { return id() == other.id(); }
+
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, kind, slot, myId, locality, shard);
+	}
+};
+
+struct CodeGraphShardReply {
+	constexpr static FileIdentifier file_identifier = 15820446;
+	uint32_t shard = 0;
+	uint32_t slot = 0; // of the server that answered
+
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, shard, slot);
+	}
+};
+
+// Fails with server_overloaded when too many requests already wait for this shard.
+struct CodeGraphShardRequest {
+	constexpr static FileIdentifier file_identifier = 15820445;
+	uint32_t shard = 0;
+	ReplyPromise<CodeGraphShardReply> reply;
+
+	CodeGraphShardRequest() = default;
+	explicit CodeGraphShardRequest(uint32_t shard) : shard(shard) {}
+
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, shard, reply);
+	}
+};
+
+struct CodeGraphHeartbeatReply {
+	constexpr static FileIdentifier file_identifier = 15820450;
+	bool keep = false; // whether the worker should keep running
+
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, keep);
+	}
+};
+
+// A worker reports to the manager.
+struct CodeGraphHeartbeatRequest {
+	constexpr static FileIdentifier file_identifier = 15820447;
+	CodeGraphWorkerInterface worker;
+	uint32_t load = 0;
+	ReplyPromise<CodeGraphHeartbeatReply> reply;
+
+	CodeGraphHeartbeatRequest() = default;
+	CodeGraphHeartbeatRequest(const CodeGraphWorkerInterface& worker, uint32_t load) : worker(worker), load(load) {}
+
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, worker, load, reply);
+	}
+};
+
+struct CodeGraphStatusReply {
+	constexpr static FileIdentifier file_identifier = 15820449;
+	std::vector<CodeGraphWorkerInterface> servers;
+	std::vector<CodeGraphWorkerInterface> indexers;
+
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, servers, indexers);
+	}
+};
+
+// Asks the manager which workers to use.
+struct CodeGraphStatusRequest {
+	constexpr static FileIdentifier file_identifier = 15820448;
+	ReplyPromise<CodeGraphStatusReply> reply;
+
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, reply);
 	}
 };

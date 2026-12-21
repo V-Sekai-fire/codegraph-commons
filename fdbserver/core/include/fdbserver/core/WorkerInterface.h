@@ -54,6 +54,7 @@ struct WorkerInterface {
 	RequestStream<struct InitializeRatekeeperRequest> ratekeeper;
 	RequestStream<struct InitializeConsistencyScanRequest> consistencyScan;
 	RequestStream<struct InitializeCodeGraphRequest> codeGraph;
+	RequestStream<struct InitializeCodeGraphWorkerRequest> codeGraphWorker;
 	RequestStream<struct InitializeResolverRequest> resolver;
 	RequestStream<struct InitializeStorageRequest> storage;
 	RequestStream<struct InitializeLogRouterRequest> logRouter;
@@ -129,7 +130,8 @@ struct WorkerInterface {
 			           updateServerDBInfo,
 			           rangePartitionedBackup,
 			           cdcProxy,
-			           codeGraph);
+			           codeGraph,
+			           codeGraphWorker);
 		} else {
 			ASSERT(ar.protocolVersion().isValid());
 			serializer(ar,
@@ -161,8 +163,8 @@ struct WorkerInterface {
 			if (ar.protocolVersion().hasNativeCdc()) {
 				serializer(ar, cdcProxy);
 			}
-			// Appended last and unconditionally: a new fork field, not protocol-version gated.
-			serializer(ar, codeGraph);
+			// Appended last and unconditionally: new fork fields, not protocol-version gated.
+			serializer(ar, codeGraph, codeGraphWorker);
 		}
 	}
 };
@@ -896,6 +898,23 @@ struct InitializeCodeGraphRequest {
 	}
 };
 
+// Sent by the CodeGraph manager. A process that already runs a worker of this kind replies with that one.
+struct InitializeCodeGraphWorkerRequest {
+	constexpr static FileIdentifier file_identifier = 15820451;
+	UID reqId;
+	CodeGraphWorkerKind kind = CodeGraphWorkerKind::Server;
+	uint32_t slot = 0;
+	ReplyPromise<CodeGraphWorkerInterface> reply;
+
+	InitializeCodeGraphWorkerRequest() = default;
+	InitializeCodeGraphWorkerRequest(UID reqId, CodeGraphWorkerKind kind, uint32_t slot)
+	  : reqId(reqId), kind(kind), slot(slot) {}
+	template <class Ar>
+	void serialize(Ar& ar) {
+		serializer(ar, reqId, kind, slot, reply);
+	}
+};
+
 struct InitializeResolverRequest {
 	constexpr static FileIdentifier file_identifier = 7413317;
 	LifetimeToken masterLifetime;
@@ -1109,6 +1128,8 @@ struct Role {
 	static const Role ENCRYPT_KEY_PROXY;
 	static const Role CONSISTENCYSCAN;
 	static const Role CODE_GRAPH;
+	static const Role CODE_GRAPH_SERVER;
+	static const Role CODE_GRAPH_INDEXER;
 
 	std::string roleName;
 	std::string abbreviation;

@@ -23,6 +23,7 @@
 #include <variant>
 
 #include "fdbclient/NativeAPI.h"
+#include "fdbserver/codegraph/Manager.h"
 #include "fdbserver/codegraph/WriterEpoch.h"
 #include "fdbserver/core/ServerDBInfo.h"
 #include "fdbserver/core/WaitFailure.h"
@@ -58,8 +59,11 @@ Future<Void> codeGraph(CodeGraphInterface interface, Reference<AsyncVar<ServerDB
 	actors.add(waitFailureServer(interface.waitFailure.getFuture()));
 
 	try {
-		std::variant<Void, HaltCodeGraphRequest, Void> result = co_await race(
-		    holdWriterEpoch(database, interface.id()), interface.haltCodeGraph.getFuture(), actors.getResult());
+		std::variant<Void, HaltCodeGraphRequest, Void, Void> result =
+		    co_await race(holdWriterEpoch(database, interface.id()),
+		                  interface.haltCodeGraph.getFuture(),
+		                  actors.getResult(),
+		                  codegraph::manageWorkers(interface, dbInfo));
 		if (result.index() == 1) {
 			HaltCodeGraphRequest request = std::get<1>(std::move(result));
 			request.reply.send(Void());

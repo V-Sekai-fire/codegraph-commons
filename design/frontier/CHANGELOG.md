@@ -56,3 +56,20 @@ and one generator was wrong. All were faults in the tests:
 After that, every planted defect was caught 8 of 8. **Kept.** No threshold changed.
 
 **Not measured:** thresholds whose product with the worker count passes 2^32.
+
+## Property tests for the worker pool
+
+**Tried:** the manager's decisions as a class without Flow, against simulated fleets. Success as above.
+
+**Result:** the pool passed at once. Two planted defects were not caught everywhere: `pool_never_replaces` still recruited
+into an empty pool, and `pool_flaps` needs a load between the thresholds, which the `overloaded` shape hardly ever drew.
+The first was planted differently and the shape's peak load lowered. Both were then caught 8 of 8.
+
+A third, `pool_forgets`, showed a gap in a property: it skipped workers that a new manager had told to stop, which is the
+failure it is there to find. It now counts them. **Kept.**
+
+## Scaling levels, not yet run
+
+Written before the first run. A problem is solved when the pools reach the wanted size within 90 seconds, every request is
+answered correctly within 30, no worker is started needlessly, and two runs end in the same state. Each level has a control
+that turns off one protection by knob, which must be caught 8 of 8. Run with `contrib/codegraph/frontier/scaling.py`.
