@@ -45,7 +45,9 @@ def test_file(level, knobs):
     # Without generateFearless = false, some seeds draw two regions, which one datacenter cannot hold.
     lines = ["[configuration]", "datacenters = 1", "generateFearless = false", "machineCount = 8", "", "[[knobs]]"]
     lines += [f"{name} = {value}" for name, value in knobs.items()]
-    lines += ["", "[[test]]", "testTitle = 'CodeGraphScaling'", "", "    [[test.workload]]"]
+    # The levels make their own failures. The tester would otherwise add random ones, which kill machines at any time.
+    lines += ["", "[[test]]", "testTitle = 'CodeGraphScaling'", "runFailureWorkloads = false", ""]
+    lines += ["    [[test.workload]]"]
     lines += ["    testName = 'CodeGraphScaling'", f"    level = '{level}'", ""]
     return "\n".join(lines)
 
