@@ -41,6 +41,17 @@ that changes an upstream file changes what the merge lays down.
 nix develop --command bash -c 'eval "$shellHook"; fdb-use-upstream && ninja -C build fdbserver'
 ```
 
+## The compiler cache
+
+The shell compiles through sccache with its two unsafe defaults corrected, so a cached object is always the one the
+compiler would write now (`sccacheCoherent` in `flake.nix`). To check that it is online and correct:
+
+```sh
+nix develop --command bash .github/scripts/check_sccache.sh
+```
+
+If you configured `build/` before the shell's sccache changed, the check says so: configure it again.
+
 ## Why the shell matches the hermetic build
 
 `nix develop` pulls the derivation's exact inputs via `inputsFrom = [ fdb ]`: the gcc-16 stdenv,

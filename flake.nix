@@ -620,6 +620,17 @@ EOF
         );
       };
 
+      # sccache for the dev shell, set so that a cached object is always the one the compiler would write now.
+      # Two defaults break that. Direct mode looks up an object by the headers it read last time, so it misses a
+      # new header that shadows one of them, which is what adding a file to this overlay does. And the Nix compiler
+      # wrapper takes flags from the environment that sccache does not hash, so they go into the key here.
+      # .github/scripts/check_sccache.sh tests both.
+      sccacheCoherent = pkgs.writeShellScriptBin "sccache" ''
+        export SCCACHE_DIRECT=false
+        export SCCACHE_C_CUSTOM_CACHE_BUSTER="''${NIX_CFLAGS_COMPILE-}|''${NIX_CFLAGS_COMPILE_BEFORE-}|''${NIX_CFLAGS_COMPILE_FOR_TARGET-}|''${NIX_CXXFLAGS_COMPILE-}|''${NIX_HARDENING_ENABLE-}|''${NIX_ENFORCE_NO_NATIVE-}|''${NIX_ENFORCE_PURITY-}"
+        exec ${pkgs.sccache}/bin/sccache "$@"
+      '';
+
       # Fast incremental dev loop. Same toolchain and inputs as `fdb` (inputsFrom pulls in its
       # stdenv gcc-16, cmake/ninja/pkg-config/git/which/dotnet-sdk_9/python-with-jinja2, and
       # openssl/lz4/zlib/jemalloc with their NIX_CFLAGS_COMPILE), so a `ninja` build in the shell
@@ -635,7 +646,7 @@ EOF
 
         packages = [
           pkgs.prek
-          pkgs.sccache
+          sccacheCoherent
           pkgs.mold
           clangFormat19
         ];
