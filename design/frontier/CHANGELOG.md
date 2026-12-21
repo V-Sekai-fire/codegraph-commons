@@ -79,3 +79,10 @@ that turns off one protection by knob, which must be caught 8 of 8. Run with `co
 Scaling and failover were written before any server from this repository had run. They stay in the tree, switched off: the
 manager runs one server and one indexer by default. The scaling levels wait until a single server and a single indexer
 answer a real question end to end.
+
+## The stripped FoundationDB runs
+
+**Success, set beforehand:** `CycleTest` on eight seeds, each run twice with buggify and ending in the same state, and a
+real one-process database that takes a write and returns it.
+
+**Result:** 8 of 8, and the database answered. Built with `nix build`. **Kept** as the base for the manager.
