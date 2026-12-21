@@ -1,0 +1,56 @@
+name: kernels
+
+# Rebuilds the proofs of the CodeGraph kernels, prints their C again and fails if it differs from the committed files.
+# Then runs the C under sanitizers against the specification and against planted defects.
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'fdbserver/codegraph/**'
+      - 'contrib/codegraph/**'
+      - 'flake.nix'
+      - 'flake.lock'
+      - '.github/workflows/kernels.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  kernels:
+    name: kernels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: V-Sekai-fire/gha-actions/checkout@e2d2ec7deee83dc986478cf9eb8daf25df1731a9 # v5.0.1
+
+      - name: Install Nix
+        uses: V-Sekai-fire/gha-actions/install-nix-action@08843801a4d78f43ef7476cfc89e2b7798322595 # v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Cache the Lean toolchain and build
+        uses: V-Sekai-fire/gha-actions/cache@29f2cbb9b3d6d446d47f5c85240a3eb6fea4b3f2 # v5.1.0
+        with:
+          path: |
+            ~/.elan
+            fdbserver/codegraph/lean/.lake
+          key: kernels-${{ runner.os }}-${{ hashFiles('fdbserver/codegraph/lean/lean-toolchain', 'fdbserver/codegraph/lean/lake-manifest.json') }}
+
+      - name: Check the proofs, the printed C and the compiled C
+        run: nix develop .#lean --command contrib/codegraph/frontier/check-kernels.sh

@@ -8,6 +8,6 @@ def main (args : List String) : IO Unit := do
   let dir := args.headD ".."
   for l in CodeGraph.levels do
     let (h, c) := TrustLean.emitFile l.base "V-Sekai-fire/trust-lean 39a6c26" l.funcs
-    IO.FS.writeFile s!"{dir}/{l.base}.h" h
+    IO.FS.writeFile s!"{dir}/include/fdbserver/codegraph/{l.base}.h" h
     IO.FS.writeFile s!"{dir}/{l.base}.c" c
     IO.println s!"wrote {l.base}.h and {l.base}.c"

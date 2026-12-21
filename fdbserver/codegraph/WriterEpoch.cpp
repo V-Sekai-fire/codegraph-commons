@@ -21,6 +21,7 @@
 #include "fdbserver/codegraph/WriterEpoch.h"
 
 #include "fdbclient/Tuple.h"
+#include "fdbserver/codegraph/Kernels.h"
 
 namespace codegraph {
 
@@ -45,6 +46,34 @@ WriterClaim decodeClaim(const ValueRef& value) {
 	return claim;
 }
 
+uint32_t high(uint64_t value) {
+	return value >> 32;
+}
+
+uint32_t low(uint64_t value) {
+	return static_cast<uint32_t>(value);
+}
+
+int64_t nextEpoch(int64_t epoch) {
+	uint64_t next = writer_epoch_next_high(high(epoch), low(epoch));
+	return static_cast<int64_t>(next << 32 | writer_epoch_next_low(low(epoch)));
+}
+
+bool holds(const WriterClaim& claim, const WriterClaim& stored) {
+	return writer_claim_holds(high(claim.epoch),
+	                          low(claim.epoch),
+	                          high(claim.owner.first()),
+	                          low(claim.owner.first()),
+	                          high(claim.owner.second()),
+	                          low(claim.owner.second()),
+	                          high(stored.epoch),
+	                          low(stored.epoch),
+	                          high(stored.owner.first()),
+	                          low(stored.owner.first()),
+	                          high(stored.owner.second()),
+	                          low(stored.owner.second()));
+}
+
 Future<Optional<WriterClaim>> readWriterIn(Transaction* transaction) {
 	Optional<Value> value = co_await transaction->get(writerKey());
 	if (!value.present()) {
@@ -66,7 +95,7 @@ Future<WriterClaim> claimWriter(Database database, UID owner) {
 				co_return current.get();
 			}
 			WriterClaim claim;
-			claim.epoch = current.present() ? current.get().epoch + 1 : 1;
+			claim.epoch = nextEpoch(current.present() ? current.get().epoch : 0);
 			claim.owner = owner;
 			transaction.set(writerKey(), encodeClaim(claim));
 			co_await transaction.commit();
@@ -94,7 +123,7 @@ Future<Optional<WriterClaim>> readWriter(Database database) {
 
 Future<bool> isWriter(Transaction* transaction, WriterClaim claim) {
 	Optional<WriterClaim> current = co_await readWriterIn(transaction);
-	co_return current.present() && current.get() == claim;
+	co_return current.present() && holds(claim, current.get());
 }
 
 } // namespace codegraph

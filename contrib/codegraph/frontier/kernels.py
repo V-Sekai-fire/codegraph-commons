@@ -22,7 +22,7 @@ def successes(level, source, name, problems):
     """How many of the level's problems `source` passes. Exit 1 is a wrong result; anything else is an error."""
     binary = level / name
     subprocess.run(
-        [os.environ.get("CC", "cc"), *FLAGS, f"-I{ROLE}", level / "check.c", source, "-o", binary],
+        [os.environ.get("CC", "cc"), *FLAGS, f"-I{ROLE}/include/fdbserver/codegraph", level / "check.c", source, "-o", binary],
         check=True,
     )
     passed = 0

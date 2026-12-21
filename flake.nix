@@ -86,6 +86,9 @@
           ./packaging/windows
           ./packaging/fdb-runtime
           ./packaging/fdbserver-lib
+          # The generated C is source; the proofs and the parity tools are not.
+          ./fdbserver/codegraph/lean
+          ./contrib/codegraph
         ])
       );
       # Apple's tree at 8.0.1, the release this fork is based on and the base of every source below.
@@ -595,6 +598,17 @@ EOF
         ];
       };
 
+      # Builds the CodeGraph kernels' proofs, prints their C and tests it (.github/workflows/kernels.yml). elan and
+      # lake download the Lean toolchain and Mathlib when first used.
+      leanShell = pkgs.mkShell {
+        name = "codegraph-lean";
+        packages = [
+          pkgs.elan
+          pkgs.git
+          pkgs.python3
+        ];
+      };
+
       # clang-tidy's job (.github/workflows/tidy.yml): configures the tree with clang 21 for a compile database
       # and runs clang-tidy 21 on the changed files. gRPC/protobuf and a JDK let configure generate the .pb.h
       # headers and the Java binding targets that the database refers to.
@@ -778,6 +792,7 @@ EOF
       devShells.${system} = {
         default = devShell;
         format = formatShell;
+        lean = leanShell;
         tidy = tidyShell;
       };
     };

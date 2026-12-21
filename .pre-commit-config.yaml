@@ -25,6 +25,7 @@ repos:
       exclude: |
           (?x)^(
               contrib/.*|
+              fdbserver/codegraph/.*_gen\.[ch]|
               flow/include/flow/flow\.h|
               fdbrpc/include/fdbrpc/fdbrpc\.h
           )$
