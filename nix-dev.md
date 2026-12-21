@@ -35,6 +35,12 @@ untracked, and it lists them in `.git/info/exclude` rather than in the tracked `
 `git status` stays clean. Re-run it after switching branches: the merge follows the tree, and a branch
 that changes an upstream file changes what the merge lays down.
 
+`fdb-use-upstream` and `fdb-use-local-deps` are functions of the interactive shell. A script has to load them first:
+
+```sh
+nix develop --command bash -c 'eval "$shellHook"; fdb-use-upstream && ninja -C build fdbserver'
+```
+
 ## Why the shell matches the hermetic build
 
 `nix develop` pulls the derivation's exact inputs via `inputsFrom = [ fdb ]`: the gcc-16 stdenv,
@@ -58,8 +64,8 @@ the sandbox). The dev shell exposes the same pins as `$BOOST_TARBALL`, `$FMT_TAR
   the same URLs the cmake files already hardcode.
 - Offline / store-backed: run `fdb-use-local-deps` (a function the shell defines) **before**
   configuring; it rewrites the four cmake URLs to the `$*_TARBALL` store paths, mirroring the
-  derivation's `postPatch`. It edits tracked cmake files — revert with
-  `git checkout cmake/ CMakeLists.txt`.
+  derivation's `postPatch`. To undo it, delete those four files
+  and run `fdb-use-upstream` again.
 
 ## The other shells
 

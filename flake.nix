@@ -694,7 +694,7 @@ EOF
           Dep sources: step 1 fetches boost/fmt/msgpack/toml11 (the exact pinned versions) over
           the network. For an offline/store-backed configure, run `fdb-use-local-deps` FIRST — it
           rewrites the 4 cmake URLs to the $*_TARBALL store paths (same as the hermetic postPatch;
-          it edits tracked cmake files — revert with `git checkout cmake/ CMakeLists.txt`).
+          to undo it, delete those files and run `fdb-use-upstream` again).
 
           This shell is for fast iteration. The BUGGIFY determinism gate still runs the hermetic
           build:  nix build .#fdbserver   (same flags, sandboxed, reproducible).

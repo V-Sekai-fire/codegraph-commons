@@ -28,8 +28,19 @@ nix build .#fdbserver   # result/bin/fdbserver and result/bin/fdbcli
 nix build .#libfdb_c    # result/lib/libfdb_c.so
 ```
 
-The first build compiles FoundationDB from source and takes a long time. `nix-dev.md` describes the incremental
-loop for working on the code, and `packaging/nix-docker` builds the same outputs inside Docker.
+The first build compiles FoundationDB from source and takes a long time. `packaging/nix-docker` builds the same
+outputs inside Docker.
+
+To work on the code, use the dev shell. It has the same compiler and libraries, and rebuilds only what you changed:
+
+```sh
+nix develop
+fdb-use-upstream                                # once: merges Apple's tree into the checkout
+cmake -G Ninja -B build -S . $FDB_CMAKE_FLAGS   # once
+ninja -C build fdbserver                        # after each edit
+```
+
+`nix-dev.md` has the details and the other shells.
 
 ## How the repository is laid out
 
