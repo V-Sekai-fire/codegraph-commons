@@ -1,0 +1,23 @@
+// Where compilers spend their time, over 20 seconds: sudo bpftrace contrib/codegraph/queue.bt
+#include <linux/sched.h>
+tracepoint:sched:sched_wakeup, tracepoint:sched:sched_wakeup_new { @q[args.pid] = nsecs; }
+tracepoint:sched:sched_switch {
+  // a task that is switched out while still runnable goes back to the queue
+  if (args.prev_state == 0) { @q[args.prev_pid] = nsecs; }
+  else if (args.prev_comm == "cc1plus") { @off[args.prev_pid] = nsecs; }
+  $on = @on[cpu];
+  if ($on && args.prev_pid) { @cpu_ms[args.prev_comm] = sum((nsecs - $on) / 1000); }
+  @on[cpu] = nsecs;
+  $t = @q[args.next_pid];
+  if ($t) {
+    $us = (nsecs - $t) / 1000;
+    if (args.next_comm == "cc1plus") { @wait_cc = hist($us); @wait_cc_us = sum($us); @arrivals_cc = count(); }
+    else { @wait_other = hist($us); }
+    @q[args.next_pid] = 0;
+  }
+  $o = @off[args.next_pid];
+  if ($o) { @blocked_cc_us = sum((nsecs - $o) / 1000); @off[args.next_pid] = 0; }
+}
+profile:hz:99 { @runnable = lhist(curtask->se.cfs_rq->rq->nr_running, 0, 8, 1); }
+interval:s:20 { exit(); }
+END { clear(@q); clear(@on); clear(@off); }

@@ -12,10 +12,10 @@ The code graph is a port of [SpannerCG](https://github.com/cloudspannerecosystem
 
 | Part | State |
 |---|---|
-| FoundationDB 8.0.1 built from source with Nix: `fdbserver`, `fdbcli`, `libfdb_c` | Being verified on x86_64 Linux: no build of this repository has passed simulation yet |
-| The Flow runtime and `fdbserver` as C++ libraries for programs built elsewhere | Inherited from the parent project, not yet rebuilt here |
+| FoundationDB 8.0.1 built from source with Nix: `fdbserver`, `fdbcli`, `libfdb_c` | Works on x86_64 Linux. `CycleTest` passes on eight seeds, each run twice with the same end state, and a one-process database takes and returns a write |
+| The Flow runtime and `fdbserver` as C++ libraries for programs built elsewhere | The runtime works: CI builds a program against it and runs it. `fdbserver` as a library is not yet confirmed here |
 | RPM install labels for SELinux, so `backup_agent` can reach the cluster | Included |
-| Code graph roles: a manager that recruits servers and indexers as load grows, with MCP over HTTP | In progress on the `dev/code-graph-role` branch, starting with Python |
+| Code graph roles: a manager that recruits servers and indexers as load grows, with MCP over HTTP | Parked on the `dev/code-graph-role` branch, not yet run. See `design/PARKED.md` there |
 | Other languages, then framework resolution and cross-repository links | Planned |
 | Windows binaries | The toolchain is wired, but FoundationDB itself does not compile with it |
 
