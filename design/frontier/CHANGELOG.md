@@ -92,3 +92,24 @@ real one-process database that takes a write and returns it.
 **Success, set beforehand:** the `steady` level. One server and one indexer start, every request for 30 seconds is
 answered correctly, and no worker comes or goes. Its control disables the role. On a real cluster, the traces show the
 manager and both workers.
+
+## The manager runs
+
+**Success, set beforehand:** `CodeGraphGate` on eight seeds, each run twice with buggify and ending in the same state, and
+its control, with the role disabled, failing on all eight.
+
+**Result:** 8 of 8 on the first run, and the control was caught 8 of 8, each time because no writer appeared. **Kept.**
+
+## One server and one indexer run
+
+**First run:** stopped early. Seeds 4 and 8 never started: the simulator drew a database in two regions, and the level gives
+it one datacenter. **Change:** `generateFearless = false`.
+
+**Second run:** 7 of 8. On seed 5 the tester's own random failures killed the machine of the only server. The manager had a
+new one running seven seconds later, which is right, but this level requires that nobody comes or goes. **Change:**
+`runFailureWorkloads = false`, since the levels that need a failure make their own.
+
+**Third run:** 8 of 8, and the control was caught 8 of 8. On a real cluster of four processes the traces show the manager, one server and one indexer.
+**Kept.** Both faults were in the test's setup, so no code of the role changed.
+
+**Not measured:** the levels that grow, shrink and lose workers.
