@@ -26,8 +26,11 @@ KNOBS = {
     "code_graph_server_load_low": "15",
     "code_graph_shrink_seconds": "5.0",
 }
+# One server and one indexer, as the defaults have it.
+STEADY = {"code_graph_enabled": "true"}
 # The knob that turns off what the level tests.
 CONTROLS = {
+    "steady": {"code_graph_enabled": "false"},
     "grow": {"code_graph_server_load_high": "1000000", "code_graph_server_load_low": "1"},
     "shrink": {"code_graph_shrink_seconds": "100000.0"},
     "lose_server": {"code_graph_worker_dead_seconds": "100000.0"},
@@ -67,7 +70,7 @@ def simulate(server, folder, level, knobs, seed):
 
 def play(server, work, level, seed, is_control):
     """Returns what went wrong, or None when the problem is solved or the control caught."""
-    knobs = KNOBS | (CONTROLS[level] if is_control else {})
+    knobs = (STEADY if level == "steady" else KNOBS) | (CONTROLS[level] if is_control else {})
     base = work / f"{level}{'-control' if is_control else ''}-{seed}"
     turns = 1 if is_control else 2
     results = [simulate(server, base / str(turn), level, knobs, seed) for turn in range(turns)]

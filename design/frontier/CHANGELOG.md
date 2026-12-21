@@ -86,3 +86,9 @@ answer a real question end to end.
 real one-process database that takes a write and returns it.
 
 **Result:** 8 of 8, and the database answered. Built with `nix build`. **Kept** as the base for the manager.
+
+## One server and one indexer, not yet run
+
+**Success, set beforehand:** the `steady` level. One server and one indexer start, every request for 30 seconds is
+answered correctly, and no worker comes or goes. Its control disables the role. On a real cluster, the traces show the
+manager and both workers.

@@ -33,10 +33,10 @@
 #include "flow/Trace.h"
 #include "flow/genericactors.h"
 
-// One level of the scaling track in design/frontier: the pools of code graph workers grow and shrink with load, and
-// recover from the loss of a server, an indexer, the manager or the cluster controller. Requests run throughout, and
-// every one must be answered, correctly, within `answerSeconds`. contrib/codegraph/frontier/scaling.py runs the levels
-// and their controls.
+// One level of the scaling track in design/frontier: the pools of code graph workers hold steady, grow and shrink with
+// load, and recover from the loss of a server, an indexer, the manager or the cluster controller. Requests run
+// throughout, and every one must be answered, correctly, within `answerSeconds`. contrib/codegraph/frontier/scaling.py
+// runs the levels and their controls.
 struct CodeGraphScalingWorkload : TestWorkload {
 	static constexpr auto NAME = "CodeGraphScaling";
 	static constexpr uint32_t SHARDS = 64;
@@ -183,7 +183,11 @@ struct CodeGraphScalingWorkload : TestWorkload {
 
 	static Future<Void> play(CodeGraphScalingWorkload* self) {
 		CodeGraphStatusReply before = co_await waitFor(self, "start", atLeast);
-		if (self->level == "grow" || self->level == "shrink") {
+		if (self->level == "steady") {
+			// Nothing happens but requests, and nobody may come or go.
+			co_await delay(30.0);
+			co_await recovers(self, before, {});
+		} else if (self->level == "grow" || self->level == "shrink") {
 			// Over the threshold for each server even when all of them run.
 			self->requestsPerSecond =
 			    1.5 * SERVER_KNOBS->CODE_GRAPH_SERVER_LOAD_HIGH * SERVER_KNOBS->CODE_GRAPH_SERVERS_MAX;
