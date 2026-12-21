@@ -54,3 +54,20 @@ jobs:
 
       - name: Check the proofs, the printed C and the compiled C
         run: nix develop .#lean --command contrib/codegraph/frontier/check-kernels.sh
+
+  properties:
+    name: properties
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: V-Sekai-fire/gha-actions/checkout@e2d2ec7deee83dc986478cf9eb8daf25df1731a9 # v5.0.1
+
+      - name: Install Nix
+        uses: V-Sekai-fire/gha-actions/install-nix-action@08843801a4d78f43ef7476cfc89e2b7798322595 # v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Run the property tests and their planted defects
+        run: nix develop .#lean --command contrib/codegraph/properties/run.sh

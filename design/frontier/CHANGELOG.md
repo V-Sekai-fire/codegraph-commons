@@ -38,3 +38,21 @@ calibrated and the real code passes all eight. Regret is `1[s >= 1] - s/8`, wher
 - **Not proved:** that the C loop equals the specification. The level tests it.
 - **Spread:** with 2,000 shards per worker on average, the least and most loaded of 64 workers got 1,901 and 2,095
   (chi-squared 70.2 on 63 degrees of freedom), as random placement would give.
+
+## Property tests for the three kernels
+
+**Tried:** the kernels, compiled as C, against C++ models written from their rules. Success was set beforehand: no property
+falsified on any shape, and every planted defect caught on 8 of 8 shapes.
+
+**Result:** the kernels passed. On the first run that finished, three planted defects were caught on fewer than 8 shapes,
+and one generator was wrong. All were faults in the tests:
+
+- `claim_last_word_ordered`: only the stored claim was ever changed, so with an owner of zeros the defect could not show.
+  Either claim is now changed.
+- `scale_adds_one`: with at most two workers, doubling and adding one agree. That shape now allows four.
+- `place_moves_on_loss`: with two workers, losing one leaves no choice. That shape now has four.
+- `a floor of four` could draw a range whose maximum was below its minimum.
+
+After that, every planted defect was caught 8 of 8. **Kept.** No threshold changed.
+
+**Not measured:** thresholds whose product with the worker count passes 2^32.

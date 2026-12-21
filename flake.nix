@@ -606,7 +606,18 @@ EOF
           pkgs.elan
           pkgs.git
           pkgs.python3
+          # For contrib/codegraph/properties.
+          pkgs.cmake
+          pkgs.ninja
+          pkgs.doctest
         ];
+        # The property-testing library, https://github.com/V-Sekai-fire/contract-witness-cpp.
+        WITNESS_DIR = pkgs.fetchFromGitHub {
+          owner = "V-Sekai-fire";
+          repo = "contract-witness-cpp";
+          rev = "8cab9e0bb9ecb2c09b4dc476d6241131225d91c8";
+          hash = "sha256-OKTQJWQEVm1lfgCFNJI4OLqOzB6U/nJRRleOouz2yPs=";
+        };
       };
 
       # clang-tidy's job (.github/workflows/tidy.yml): configures the tree with clang 21 for a compile database
