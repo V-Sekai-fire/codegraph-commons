@@ -9,4 +9,4 @@ require TrustLean from git
 
 @[default_target]
 lean_lib «CodeGraphKernels» where
-  roots := #[`Level, `WriterClaim, `Kernels]
+  roots := #[`Level, `WriterClaim, `Scale, `Place, `Kernels]

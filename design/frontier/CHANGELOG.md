@@ -15,3 +15,26 @@ calibrated and the real code passes all eight. Regret is `1[s >= 1] - s/8`, wher
 - **Result:** new, 8/8. Kept. Each function is also proved equal to its specification for every input.
 - **Check on the check:** a hand edit to the committed C fails `check-kernels.sh`.
 - **Not measured:** the role that calls the kernel has been compiled but not run.
+
+## 2026-12-21: worker count kernel
+
+- **Level:** `scale_gen`. Each problem is a pool shape (count, thresholds, range) tried on both sides of both
+  thresholds, at the ends of the range, and with no load.
+- **Defects found:** off by one at the upper threshold 8/8, shrinks on the current count 8/8, grows past the limit 8/8.
+- **Result:** new, 8/8. Kept. Proved for every input: the C equals its specification, the count stays in range, a load
+  between the thresholds changes nothing, too much load adds a worker whenever one is allowed, and removing a worker
+  never overloads the rest.
+
+## 2026-12-21: shard placement kernel
+
+- **Level:** `place_gen`. Each problem is a worker list (2 to 64 workers, reversed, one lost, small ids, large ids) and
+  40 shards.
+- **First run:** the C passed 8/8, but the level was not calibrated: a wrong shift in the last mixing step was found
+  0/8. That step changes only the low bits of a score, so it almost never changes which score is highest.
+- **Change:** removed the step, and planted the wrong shift in the step before it.
+- **Defects found:** wrong shift 8/8, picks the lowest score 8/8, always the last worker 8/8.
+- **Result:** 8/8, calibrated. Kept. Proved on the specification: the choice is always a listed worker, and it does not
+  depend on the list's order or on losing any other worker.
+- **Not proved:** that the C loop equals the specification. The level tests it.
+- **Spread:** with 2,000 shards per worker on average, the least and most loaded of 64 workers got 1,901 and 2,095
+  (chi-squared 70.2 on 63 degrees of freedom), as random placement would give.

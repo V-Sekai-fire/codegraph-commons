@@ -24,6 +24,8 @@
 // C++ has no `restrict`.
 #define restrict __restrict
 extern "C" {
+#include "fdbserver/codegraph/place_gen.h"
+#include "fdbserver/codegraph/scale_gen.h"
 #include "fdbserver/codegraph/writer_claim_gen.h"
 }
 #undef restrict
