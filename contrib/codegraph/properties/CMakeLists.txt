@@ -105,3 +105,21 @@ planted_test(pool_flaps test_pool Pool.cpp "a constant load settles"
   "rules.high, rules.low, rules.least" "rules.high, 3 * rules.high, rules.least")
 planted_test(pool_forgets test_pool Pool.cpp "a new manager keeps the running workers"
   "if (slot == 0)" "if (slot == 0 || (slot % 2 == 0 && now > 9 && !members.contains(slot)))")
+
+property_test(test_http Http.cpp)
+planted_test(http_token_prefix test_http Http.cpp "the refusal follows the rule"
+  "given.size() != expected.size() || expected.empty()" "given.size() < expected.size() || expected.empty()")
+planted_test(http_last_byte_free test_http Http.cpp "the refusal follows the rule"
+  "i < expected.size(); i++" "i + 1 < expected.size(); i++")
+planted_test(http_length_before_token test_http Http.cpp "without the token the answer is always 401"
+  "	if (!sameToken(request.token, expectedToken)) {" "	if (request.bodyBytes == 2) {\n\t\treturn 0;\n\t}\n	if (!sameToken(request.token, expectedToken)) {")
+planted_test(http_any_scheme test_http Http.cpp "the refusal follows the rule"
+  "if (sameWord(value.substr(0, SCHEME.size()), SCHEME))" "if (value.size() > SCHEME.size())")
+planted_test(http_body_one_over test_http Http.cpp "the refusal follows the rule"
+  "value_or(0) > mostBodyBytes" "value_or(0) > mostBodyBytes + 1")
+planted_test(http_head_off_by_two test_http Http.cpp "a good head is read as sent"
+  "head.bytes = end + 4" "head.bytes = end + 2")
+planted_test(http_answers_early test_http Http.cpp "a head cut short waits for more"
+  "received.size() >= HTTP_HEAD_BYTES ? 431 : 0" "received.size() >= 1 ? 431 : 0")
+planted_test(http_takes_malformed test_http Http.cpp "a malformed head is refused"
+  "head.status = received.size() >= HTTP_HEAD_BYTES ? 431 : 0;" "head.status = 0;" "	if (head.status != 200) {" "	if (head.status == 0) {")
