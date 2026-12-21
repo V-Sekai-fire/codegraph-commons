@@ -1,6 +1,12 @@
 # Where the work stands, and what comes next
 
-Parked and resumed on 2026-12-21. The file keeps its name because other notes link to it.
+**Parked again on 2026-12-21 at the owner's request, who does not want to spend effort on it now.** Work resumes when the
+owner asks. Nothing was failing.
+
+It stopped at the first part of "Next" below, HTTP with a token check. The branch `dev/code-graph-http` holds a request
+parser, the token rule and their property tests. **None of it has been compiled or run**, and the planted build
+`http_takes_malformed` passes too many arguments to `planted_test`. The listener, its knobs and its role code are not
+written. Start by running `contrib/codegraph/properties/run.sh` there.
 
 ## What has run
 
