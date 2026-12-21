@@ -1,0 +1,10 @@
+# The role is enabled, claims the writer epoch, and hands it over when halted.
+[[knobs]]
+code_graph_enabled = true
+
+[[test]]
+testTitle = 'CodeGraphGate'
+
+    [[test.workload]]
+    testName = 'CodeGraphGate'
+    timeoutSeconds = 120.0

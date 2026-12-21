@@ -12,6 +12,8 @@ Apple FoundationDB **8.0.1** plus a code graph role, a C++ port of
   fresh clone. `fdb-use-upstream` in the dev shell merges them in (`nix-dev.md`).
 - A file here takes the place of Apple's file at the same path. To modify an upstream file, copy it from the
   pinned release first and keep the change small. To drop the change, delete the copy.
+- Add new files and copies with `git add -f`. After `fdb-use-upstream`, git ignores Apple's directories, and the Nix
+  build silently leaves out what git does not track.
 - 8.0 dropped the mono actor compiler, so Flow is plain **C++20 coroutines** (`co_await`/`co_return` in ordinary
   `.cpp`/`.h`; there are no `.actor.cpp` files). Boost 1.89, protocol B080 (`0x0FDB00B080000000`), API 800.
 

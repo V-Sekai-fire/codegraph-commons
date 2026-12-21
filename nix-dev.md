@@ -41,6 +41,16 @@ that changes an upstream file changes what the merge lays down.
 nix develop --command bash -c 'eval "$shellHook"; fdb-use-upstream && ninja -C build fdbserver'
 ```
 
+## Adding a file
+
+`fdb-use-upstream` makes git ignore the directories it brings in, and a flake build sees only files git knows. So a
+new file under `fdbserver/`, or a copy of an Apple file you want to change, is left out without a warning until you
+add it by force:
+
+```sh
+git add -f fdbserver/codegraph/NewFile.cpp
+```
+
 ## The compiler cache
 
 The shell compiles through sccache with its two unsafe defaults corrected, so a cached object is always the one the

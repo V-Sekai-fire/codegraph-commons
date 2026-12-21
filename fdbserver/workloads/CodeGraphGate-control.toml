@@ -1,0 +1,10 @@
+# Planted control: the role is disabled, so this run must fail.
+[[knobs]]
+code_graph_enabled = false
+
+[[test]]
+testTitle = 'CodeGraphGate-control'
+
+    [[test.workload]]
+    testName = 'CodeGraphGate'
+    timeoutSeconds = 20.0
