@@ -3,19 +3,19 @@
 A FoundationDB 8.0 server with a code graph built in. Coding agents ask it who calls a function, what a change
 would affect, and where a symbol lives, and one shared database answers for every repository a team works on.
 
-The code graph is a C++ port of [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) that runs as a
-role inside `fdbserver` and stores its graph in FoundationDB instead of Spanner.
+The code graph is a port of [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) that runs as roles inside
+`fdbserver` and stores its graph in FoundationDB instead of Spanner.
 
 ## Status
 
-**The code graph role is not here yet.** What works today is the base it will be built on:
+**This is early work, and the code graph is not here yet.** This branch holds the base it will be built on:
 
 | Part | State |
 |---|---|
-| FoundationDB 8.0.1 built from source with Nix: `fdbserver`, `fdbcli`, `libfdb_c` | Works on x86_64 Linux |
+| FoundationDB 8.0.1 built from source with Nix: `fdbserver`, `fdbcli`, `libfdb_c` | Being verified on x86_64 Linux: no build of this repository has passed simulation yet |
 | The Flow runtime and `fdbserver` as C++ libraries for programs built elsewhere | Inherited from the parent project, not yet rebuilt here |
 | RPM install labels for SELinux, so `backup_agent` can reach the cluster | Included |
-| Code graph role: indexing, storage, MCP over HTTP | Planned, starting with Python |
+| Code graph roles: a manager that recruits servers and indexers as load grows, with MCP over HTTP | In progress on the `dev/code-graph-role` branch, starting with Python |
 | Other languages, then framework resolution and cross-repository links | Planned |
 | Windows binaries | The toolchain is wired, but FoundationDB itself does not compile with it |
 
