@@ -73,3 +73,9 @@ failure it is there to find. It now counts them. **Kept.**
 Written before the first run. A problem is solved when the pools reach the wanted size within 90 seconds, every request is
 answered correctly within 30, no worker is started needlessly, and two runs end in the same state. Each level has a control
 that turns off one protection by knob, which must be caught 8 of 8. Run with `contrib/codegraph/frontier/scaling.py`.
+
+## Order of work: Gall's law
+
+Scaling and failover were written before any server from this repository had run. They stay in the tree, switched off: the
+manager runs one server and one indexer by default. The scaling levels wait until a single server and a single indexer
+answer a real question end to end.

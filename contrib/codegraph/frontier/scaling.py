@@ -21,6 +21,7 @@ KNOBS = {
     "code_graph_servers_min": "2",
     "code_graph_servers_max": "5",
     "code_graph_indexers_min": "2",
+    "code_graph_indexers_max": "2",
     "code_graph_server_load_high": "40",
     "code_graph_server_load_low": "15",
     "code_graph_shrink_seconds": "5.0",

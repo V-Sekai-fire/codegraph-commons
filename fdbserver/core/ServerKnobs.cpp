@@ -969,9 +969,9 @@ void ServerKnobs::initialize(Randomize randomize, ClientKnobs* clientKnobs, IsSi
 	init( WAIT_FOR_CODE_GRAPH_JOIN_DELAY,                        1.0 );
 	init( CODE_GRAPH_ENABLED,                                  false );
 	init( CODE_GRAPH_SERVERS_MIN,                                  1 );
-	init( CODE_GRAPH_SERVERS_MAX,                                  8 );
-	init( CODE_GRAPH_INDEXERS_MIN,                                 0 );
-	init( CODE_GRAPH_INDEXERS_MAX,                                 8 );
+	init( CODE_GRAPH_SERVERS_MAX,                                  1 );
+	init( CODE_GRAPH_INDEXERS_MIN,                                 1 );
+	init( CODE_GRAPH_INDEXERS_MAX,                                 1 );
 	init( CODE_GRAPH_SERVER_LOAD_HIGH,                          2000 );
 	init( CODE_GRAPH_SERVER_LOAD_LOW,                            800 );
 	init( CODE_GRAPH_INDEXER_LOAD_HIGH,                           64 );

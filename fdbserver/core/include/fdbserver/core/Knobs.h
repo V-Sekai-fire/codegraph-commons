@@ -845,6 +845,7 @@ public:
 	// CodeGraph and existing clusters are unperturbed. Deliberately not buggified.
 	bool CODE_GRAPH_ENABLED;
 	// How many CodeGraphServer and CodeGraphIndexer workers its manager runs, between these limits.
+	// One of each by default, until running more has been shown to work.
 	int CODE_GRAPH_SERVERS_MIN;
 	int CODE_GRAPH_SERVERS_MAX;
 	int CODE_GRAPH_INDEXERS_MIN;
