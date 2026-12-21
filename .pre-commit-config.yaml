@@ -1,0 +1,30 @@
+repos:
+-   repo: https://github.com/psf/black
+    rev: 2018e667a6a36ee3fbfa8041cd36512f92f60d49  # frozen: 22.8.0
+    hooks:
+    - id: black
+      exclude: |
+          (?x)^(
+              contrib/Implib.so/implib-gen.py|
+              documentation/sphinx/extensions/rubydomain.py
+          )$
+-   repo: https://github.com/pycqa/flake8
+    rev: f8e1b317742036ff11ff86356fd2b68147e169f7  # frozen: 5.0.4
+    hooks:
+    - id: flake8
+-   repo: local
+    hooks:
+    # clang-format-19 comes from the flake (nix develop .#format). contrib/ is kept as an
+    # upstream snapshot. clang-format guesses flow.h and fdbrpc.h to be Objective-C, which
+    # .clang-format has no style for, and fails on them.
+    - id: clang-format
+      name: clang-format
+      entry: clang-format-19 -i
+      language: system
+      types_or: [c, c++]
+      exclude: |
+          (?x)^(
+              contrib/.*|
+              flow/include/flow/flow\.h|
+              fdbrpc/include/fdbrpc/fdbrpc\.h
+          )$
